@@ -1,0 +1,427 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" routerLink="/home">
+      <ion-icon name="arrow-back"></ion-icon>
+    </ion-button>
+    <ion-title>Administration</ion-title>
+    <ion-button slot="end" fill="clear" (click)="refreshData()" [disabled]="loading">
+      <ion-icon name="refresh"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Administration</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Configuration Octoparse -->
+  <!-- <ion-card *ngIf="!isOctoparseConfigured()">
+    <ion-card-header>
+      <ion-card-title color="warning">
+        <ion-icon name="alert"></ion-icon>
+        Configuration requise
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>Octoparse n'est pas configuré. Veuillez mettre à jour vos variables d'environnement :</p>
+      <ul>
+        <li><code>OCTOPARSE_API_KEY</code></li>
+        <li><code>OCTOPARSE_TASK_ID</code></li>
+      </ul>
+    </ion-card-content>
+  </ion-card> -->
+
+  <!-- Informations de la tâche -->
+  <ion-card *ngIf="isOctoparseConfigured()">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="information-circle"></ion-icon>
+        Informations de la tâche
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div *ngIf="loading && !taskInfo" class="loading-container">
+        <ion-spinner></ion-spinner>
+        <p>Chargement des informations...</p>
+      </div>
+
+      <ion-list *ngIf="taskInfo">
+        <ion-item>
+          <ion-label>
+            <h3>Nom de la tâche</h3>
+            <p>{{ taskInfo.taskName }}</p>
+          </ion-label>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label>
+            <h3>Statut</h3>
+            <p>{{ getStatusText(taskInfo.status) }}</p>
+          </ion-label>
+          <ion-badge [color]="getStatusColor(taskInfo.status)" slot="end">
+            {{ getStatusText(taskInfo.status) }}
+          </ion-badge>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label>
+            <h3>Nombre de données</h3>
+            <p>{{ taskInfo.dataNum }} éléments</p>
+          </ion-label>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label>
+            <h3>Dernière exécution</h3>
+            <p>{{ taskInfo.lastRunTime | date:'medium' }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Contrôles de scraping -->
+  <ion-card *ngIf="isOctoparseConfigured()">
+    <ion-card-header>
+      <ion-card-title>Contrôles de scraping</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <ion-button 
+              expand="block" 
+              (click)="startScraping()" 
+              [disabled]="scraping || taskInfo?.status === 'running'"
+              color="success">
+              <ion-icon name="play" slot="start"></ion-icon>
+              <span *ngIf="!scraping">Démarrer</span>
+              <span *ngIf="scraping">Démarrage...</span>
+            </ion-button>
+          </ion-col>
+          
+          <ion-col size="6">
+            <ion-button 
+              expand="block" 
+              (click)="stopScraping()" 
+              [disabled]="scraping || taskInfo?.status !== 'running'"
+              color="warning">
+              <ion-icon name="stop" slot="start"></ion-icon>
+              <span *ngIf="!scraping">Arrêter</span>
+              <span *ngIf="scraping">Arrêt...</span>
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <ion-progress-bar 
+        *ngIf="scraping" 
+        type="indeterminate" 
+        color="primary">
+      </ion-progress-bar>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Données scrapées -->
+  <ion-card *ngIf="isOctoparseConfigured()">
+    <ion-card-header>
+      <ion-card-title>
+        Données scrapées ({{ scrapedData.length }})
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div *ngIf="loading && scrapedData.length === 0" class="loading-container">
+        <ion-spinner></ion-spinner>
+        <p>Chargement des données...</p>
+      </div>
+
+      <div *ngIf="scrapedData.length === 0 && !loading" class="no-data">
+        <p>Aucune donnée disponible</p>
+      </div>
+
+      <ion-list *ngIf="scrapedData.length > 0">
+        <ion-item *ngFor="let item of scrapedData.slice(0, 5)">
+          <ion-label>
+            <h3>{{ item.name || 'Produit sans nom' }}</h3>
+            <p>{{ item.price | currency:'EUR':'symbol':'1.2-2' }}</p>
+            <p>{{ item.category }}</p>
+          </ion-label>
+          <ion-badge 
+            [color]="item.availability === 'out of stock' ? 'danger' : 'success'" 
+            slot="end">
+            {{ item.availability === 'out of stock' ? 'Rupture' : 'En stock' }}
+          </ion-badge>
+        </ion-item>
+        
+        <ion-item *ngIf="scrapedData.length > 5">
+          <ion-label class="ion-text-center">
+            <p>... et {{ scrapedData.length - 5 }} autres produits</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+
+      <!-- Bouton d'export -->
+      <ion-button 
+        expand="block" 
+        (click)="exportToSupabase()" 
+        [disabled]="exporting || scrapedData.length === 0"
+        color="primary"
+        style="margin-top: 16px;">
+        <ion-icon name="sync" slot="start"></ion-icon>
+        <span *ngIf="!exporting">Exporter vers Supabase</span>
+        <span *ngIf="exporting">Export en cours...</span>
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Import de fichier JSON -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="cloud-upload"></ion-icon>
+        Import de fichier JSON
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="subtitle">Import manuel de fichiers JSON ou test avec dataScraper.json</p>
+      
+      <!-- Boutons de test rapide -->
+      <div class="test-buttons">
+        <h4>Test rapide avec dataScraper.json</h4>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6">
+              <ion-button 
+                expand="block" 
+                fill="outline" 
+                color="secondary"
+                (click)="testWithLocalFile()"
+                [disabled]="importing">
+                <ion-icon name="analytics" slot="start"></ion-icon>
+                Analyser .json
+              </ion-button>
+            </ion-col>
+            <ion-col size="6">
+              <ion-button 
+                expand="block" 
+                color="primary"
+                (click)="importDataScraperFile()"
+                [disabled]="importing">
+                <ion-icon name="cloud-upload" slot="start"></ion-icon>
+                <span *ngIf="!importing">Exporter directement</span>
+                <span *ngIf="importing">Export en cours...</span>
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+        
+        <p class="note">
+          Ces boutons testent directement avec le fichier dataScraper.json présent dans le projet.
+        </p>
+      </div>
+
+      <ion-item class="divider">
+        <ion-label>
+          <h3>OU</h3>
+        </ion-label>
+      </ion-item>
+
+      <!-- Sélection de fichier manuel -->
+      <div *ngIf="!selectedFile" class="file-upload-area">
+        <input 
+          type="file" 
+          accept=".json" 
+          (change)="onFileSelected($event)" 
+          #fileInput 
+          style="display: none;">
+        
+        <div class="upload-prompt" (click)="fileInput.click()">
+          <ion-icon name="document" size="large"></ion-icon>
+          <h3>Sélectionner un fichier JSON</h3>
+          <p>Cliquez ici ou glissez votre fichier Octoparse (.json)</p>
+          <p class="file-info">Taille max: 10 MB</p>
+        </div>
+      </div>
+
+      <!-- Fichier sélectionné -->
+      <div *ngIf="selectedFile" class="selected-file">
+        <ion-item>
+          <ion-icon name="document" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <h3>{{ getShortFileName(selectedFile.name) }}</h3>
+            <p>{{ formatFileSize(selectedFile.size) }}</p>
+          </ion-label>
+          <ion-button fill="clear" color="danger" slot="end" (click)="removeSelectedFile()">
+            <ion-icon name="trash-bin"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </div>
+
+      <!-- Statistiques d'analyse -->
+      <div *ngIf="importStats" class="import-stats">
+        <h4>Analyse du fichier</h4>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6">
+              <div class="stat-item">
+                <strong>{{ importStats.totalRows }}</strong>
+                <p>Lignes totales</p>
+              </div>
+            </ion-col>
+            <ion-col size="6">
+              <div class="stat-item">
+                <strong>{{ importStats.validRows }}</strong>
+                <p>Produits valides</p>
+              </div>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">
+              <div class="stat-item">
+                <strong>{{ importStats.duplicates }}</strong>
+                <p>Doublons détectés</p>
+              </div>
+            </ion-col>
+            <ion-col size="6">
+              <div class="stat-item">
+                <strong>{{ importStats.errors }}</strong>
+                <p>Erreurs</p>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <!-- Catégories -->
+        <div *ngIf="getCategoriesArray().length > 0" class="categories">
+          <h5>Catégories trouvées</h5>
+          <ion-item *ngFor="let cat of getCategoriesArray()">
+            <ion-label>{{ cat.name }}</ion-label>
+            <ion-badge slot="end">{{ cat.count }}</ion-badge>
+          </ion-item>
+        </div>
+
+        <!-- Options d'import -->
+        <div class="import-options">
+          <ion-item>
+            <ion-checkbox [(ngModel)]="skipDuplicates"></ion-checkbox>
+            <ion-label class="ion-margin-start">
+              <h3>Ignorer les doublons</h3>
+              <p>Éviter d'importer les produits avec le même nom</p>
+            </ion-label>
+          </ion-item>
+        </div>
+
+        <!-- Boutons d'action -->
+        <ion-grid class="action-buttons">
+          <ion-row>
+            <ion-col size="6">
+              <ion-button 
+                expand="block" 
+                fill="outline" 
+                (click)="togglePreview()"
+                [disabled]="previewData.length === 0">
+                <ion-icon name="eye" slot="start"></ion-icon>
+                {{ showPreview ? 'Masquer' : 'Prévisualiser' }}
+              </ion-button>
+            </ion-col>
+            <ion-col size="6">
+              <ion-button 
+                expand="block" 
+                color="primary"
+                (click)="importJsonToSupabase()"
+                [disabled]="importing || importStats.validRows === 0">
+                <ion-icon name="sync" slot="start"></ion-icon>
+                <span *ngIf="!importing">Importer ({{ importStats.validRows }})</span>
+                <span *ngIf="importing">Import en cours...</span>
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <!-- Barre de progression -->
+        <ion-progress-bar 
+          *ngIf="importing" 
+          type="indeterminate" 
+          color="primary">
+        </ion-progress-bar>
+      </div>
+
+      <!-- Prévisualisation -->
+      <div *ngIf="showPreview && previewData.length > 0" class="preview-data">
+        <h4>Aperçu des données ({{ previewData.length }} premiers éléments)</h4>
+        <ion-list>
+          <ion-item *ngFor="let item of previewData">
+            <ion-label>
+              <h3>{{ item.name || 'Nom manquant' }}</h3>
+              <p>{{ item.price | currency:'EUR':'symbol':'1.2-2' }} - {{ item.category }}</p>
+              <p class="description">{{ item.description || 'Pas de description' }}</p>
+            </ion-label>
+            <ion-badge 
+              [color]="item.in_stock ? 'success' : 'danger'" 
+              slot="end">
+              {{ item.in_stock ? 'En stock' : 'Rupture' }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+      </div>
+
+      <!-- Résultat d'import -->
+      <div *ngIf="importResult" class="import-result">
+        <h4>Résultat de l'import</h4>
+        <ion-item>
+          <ion-icon 
+            [name]="importResult.success ? 'checkmark' : 'alert'" 
+            [color]="importResult.success ? 'success' : 'danger'" 
+            slot="start">
+          </ion-icon>
+          <ion-label>
+            <h3>{{ importResult.message }}</h3>
+            <p>{{ importResult.importedItems }}/{{ importResult.totalItems }} produits importés</p>
+          </ion-label>
+        </ion-item>
+
+        <!-- Bouton pour voir les produits -->
+        <ion-button 
+          *ngIf="importResult.success && importResult.importedItems > 0"
+          expand="block" 
+          fill="outline" 
+          color="primary"
+          routerLink="/products"
+          class="view-products-btn">
+          <ion-icon name="list" slot="start"></ion-icon>
+          Voir les produits importés
+        </ion-button>
+
+        <!-- Détail des erreurs -->
+        <div *ngIf="importResult.errors.length > 0" class="import-errors">
+          <h5>Erreurs rencontrées ({{ importResult.errors.length }})</h5>
+          <ion-item *ngFor="let error of importResult.errors.slice(0, 5)">
+            <ion-icon name="alert" color="warning" slot="start"></ion-icon>
+            <ion-label>
+              <h4>Ligne {{ error.row }}</h4>
+              <p>{{ error.error }}</p>
+            </ion-label>
+          </ion-item>
+          <ion-item *ngIf="importResult.errors.length > 5">
+            <ion-label class="ion-text-center">
+              <p>... et {{ importResult.errors.length - 5 }} autres erreurs</p>
+            </ion-label>
+          </ion-item>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Toast de notification -->
+  <ion-toast
+    [isOpen]="isToastOpen"
+    [message]="toastMessage"
+    [color]="toastColor"
+    duration="3000"
+    position="bottom"
+    (didDismiss)="setToastOpen(false)">
+  </ion-toast>
+</ion-content>

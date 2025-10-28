@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>
-      Blank
+      Scrapy
     </ion-title>
   </ion-toolbar>
 </ion-header>
@@ -9,12 +9,27 @@
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
+      <ion-title size="large">Scrapy</ion-title>
     </ion-toolbar>
   </ion-header>
 
   <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+    <strong>Bienvenue dans notre boutique en ligne !</strong>
+    <p>Découvrez notre sélection de produits et ajoutez-les à votre panier.</p>
+    
+    <ion-button expand="block" routerLink="/products" color="primary">
+      <ion-icon name="storefront" slot="start"></ion-icon>
+      Voir les produits
+    </ion-button>
+    
+    <ion-button expand="block" routerLink="/panier" fill="outline" color="secondary">
+      <ion-icon name="cart" slot="start"></ion-icon>
+      Mon panier
+    </ion-button>
+    
+    <ion-button expand="block" routerLink="/admin" fill="outline" color="tertiary">
+      <ion-icon name="settings" slot="start"></ion-icon>
+      Administration
+    </ion-button>
   </div>
 </ion-content>

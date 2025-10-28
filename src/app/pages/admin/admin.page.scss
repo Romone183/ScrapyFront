@@ -1,0 +1,359 @@
+ion-card {
+  margin: 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+ion-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  ion-icon {
+    font-size: 1.2rem;
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  
+  ion-spinner {
+    margin-bottom: 16px;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    font-size: 1rem;
+  }
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px 20px;
+  
+  p {
+    color: var(--ion-color-medium);
+    font-size: 1.1rem;
+  }
+}
+
+ion-list {
+  margin-top: 16px;
+}
+
+ion-item {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  
+  ion-label {
+    h3 {
+      font-weight: 600;
+      color: var(--ion-color-dark);
+      margin-bottom: 4px;
+    }
+    
+    p {
+      color: var(--ion-color-medium);
+      font-size: 0.9rem;
+    }
+  }
+}
+
+ion-button {
+  margin: 4px 0;
+  
+  &[disabled] {
+    opacity: 0.6;
+  }
+}
+
+ion-progress-bar {
+  margin-top: 16px;
+}
+
+ion-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+// Code highlighting
+code {
+  background-color: var(--ion-color-light);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+}
+
+/* Import JSON Section */
+.subtitle {
+  color: var(--ion-color-medium);
+  font-style: italic;
+  margin-bottom: 16px;
+}
+
+.test-buttons {
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  
+  h4 {
+    color: var(--ion-color-primary);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  
+  .note {
+    color: var(--ion-color-medium);
+    font-size: 0.9em;
+    text-align: center;
+    margin: 12px 0 0 0;
+    font-style: italic;
+  }
+}
+
+.divider {
+  --background: transparent;
+  --border-color: var(--ion-color-light-shade);
+  text-align: center;
+  margin: 16px 0;
+  
+  ion-label h3 {
+    color: var(--ion-color-medium);
+    font-weight: normal;
+  }
+}
+
+.file-upload-area {
+  .upload-prompt {
+    border: 2px dashed var(--ion-color-medium);
+    border-radius: 8px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--ion-color-light);
+    
+    &:hover {
+      border-color: var(--ion-color-primary);
+      background: var(--ion-color-primary-tint);
+    }
+    
+    ion-icon {
+      color: var(--ion-color-primary);
+      margin-bottom: 16px;
+    }
+    
+    h3 {
+      color: var(--ion-color-primary);
+      margin: 8px 0;
+    }
+    
+    .file-info {
+      color: var(--ion-color-medium);
+      font-size: 0.85em;
+      margin-top: 8px;
+    }
+  }
+}
+
+.selected-file {
+  margin-bottom: 16px;
+  
+  ion-item {
+    --border-radius: 8px;
+    --background: var(--ion-color-light);
+  }
+}
+
+.import-stats {
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+  
+  h4 {
+    color: var(--ion-color-primary);
+    margin-bottom: 16px;
+  }
+  
+  .stat-item {
+    text-align: center;
+    padding: 8px;
+    
+    strong {
+      display: block;
+      font-size: 1.5em;
+      color: var(--ion-color-primary);
+    }
+    
+    p {
+      margin: 4px 0 0 0;
+      color: var(--ion-color-medium);
+      font-size: 0.9em;
+    }
+  }
+  
+  .categories {
+    margin-top: 16px;
+    
+    h5 {
+      color: var(--ion-color-secondary);
+      margin-bottom: 8px;
+    }
+    
+    ion-item {
+      --background: transparent;
+      --border-color: var(--ion-color-light-shade);
+    }
+    
+    ion-badge {
+      margin-left: 8px;
+    }
+  }
+  
+  .import-options {
+    margin: 16px 0;
+    
+    ion-item {
+      --background: transparent;
+    }
+  }
+  
+  .action-buttons {
+    margin-top: 16px;
+    
+    ion-button {
+      --border-radius: 8px;
+    }
+  }
+}
+
+.preview-data {
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+  
+  h4 {
+    color: var(--ion-color-primary);
+    margin-bottom: 16px;
+  }
+  
+  ion-item {
+    --background: white;
+    --border-color: var(--ion-color-light-shade);
+    margin-bottom: 8px;
+    border-radius: 4px;
+  }
+  
+  .description {
+    color: var(--ion-color-medium);
+    font-size: 0.9em;
+    margin-top: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.import-result {
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+  
+  h4 {
+    color: var(--ion-color-primary);
+    margin-bottom: 16px;
+  }
+  
+  .import-errors {
+    margin-top: 16px;
+    
+    h5 {
+      color: var(--ion-color-warning);
+      margin-bottom: 8px;
+    }
+    
+    ion-item {
+      --background: var(--ion-color-warning-tint);
+      --border-color: var(--ion-color-warning-shade);
+      margin-bottom: 4px;
+      border-radius: 4px;
+    }
+  }
+  
+  .view-products-btn {
+    margin-top: 16px;
+    --border-radius: 8px;
+  }
+}
+
+/* Responsive design */
+@media (min-width: 768px) {
+  .file-upload-area .upload-prompt {
+    padding: 60px 40px;
+  }
+  
+  .import-stats {
+    padding: 24px;
+  }
+  
+  .preview-data {
+    padding: 24px;
+  }
+}
+
+/* Toast de notification */
+ul {
+  margin: 12px 0;
+  padding-left: 20px;
+  
+  li {
+    margin: 8px 0;
+    color: var(--ion-color-medium);
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  ion-card {
+    margin: 8px;
+  }
+  
+  .loading-container {
+    padding: 20px;
+  }
+}
+
+// Animation pour les cartes
+ion-card {
+  transition: transform 0.2s ease-in-out;
+  
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+// Styles pour les différents types de badges
+ion-badge[color="success"] {
+  --background: var(--ion-color-success);
+}
+
+ion-badge[color="warning"] {
+  --background: var(--ion-color-warning);
+}
+
+ion-badge[color="danger"] {
+  --background: var(--ion-color-danger);
+}
+
+ion-badge[color="primary"] {
+  --background: var(--ion-color-primary);
+}

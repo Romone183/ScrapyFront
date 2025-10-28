@@ -1,0 +1,106 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+   <ion-button slot="start" fill="clear" routerLink="/home">
+      <ion-icon name="arrow-back"></ion-icon>
+    </ion-button>
+    <ion-title>Produits</ion-title>
+    <ion-button slot="end" fill="clear" routerLink="/panier">
+      <ion-icon name="cart"></ion-icon>
+      <ion-badge color="danger" *ngIf="cartItemCount > 0">
+        {{ cartItemCount }}
+      </ion-badge>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Produits</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Barre de recherche -->
+  <ion-searchbar 
+    [(ngModel)]="searchTerm" 
+    (ionInput)="filterProducts()" 
+    placeholder="Rechercher un produit..."
+    debounce="300">
+  </ion-searchbar>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Chargement des produits...</p>
+  </div>
+
+  <!-- Grille de produits -->
+   @if(!loading){
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-md="6" size-lg="4" *ngFor="let product of filteredProducts">
+        <ion-card>
+          <ion-card-header>
+            
+            <ion-card-title>{{ product.name }}</ion-card-title>
+          </ion-card-header>
+
+          <ion-card-content>
+            <ion-thumbnail >
+              <img [src]="product.image" [alt]="product.name" />
+            </ion-thumbnail>
+            <p>{{ product.description }}</p>
+            
+            <!-- Évaluation étoiles -->
+            <div class="rating">
+              <ion-icon 
+                *ngFor="let star of getStars(product.rating)" 
+                [name]="star" 
+                color="warning">
+              </ion-icon>
+              <span>({{ product.rating }})</span>
+            </div>
+
+            <!-- Prix et catégorie -->
+            <div class="product-info">
+              <ion-badge color="secondary">{{ product.category }}</ion-badge>
+              <p class="price">{{ product.price | currency:'EUR':'symbol':'1.2-2' }}</p>
+            </div>
+
+            <!-- Statut stock -->
+            <div class="stock-status">
+              <ion-badge 
+                [color]="product.in_stock ? 'success' : 'danger'">
+                {{ product.in_stock ? 'En stock' : 'Rupture de stock' }}
+              </ion-badge>
+            </div>
+
+            <!-- Bouton ajouter au panier -->
+            <ion-button 
+              expand="block" 
+              [disabled]="!product.in_stock"
+              (click)="addToCart(product)">>
+              <ion-icon name="add" slot="start"></ion-icon>
+              Ajouter au panier
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  }
+  <!-- Message si aucun produit trouvé -->
+  <div *ngIf="!loading && filteredProducts.length === 0" class="no-products">
+    <p>Aucun produit trouvé pour "{{ searchTerm }}"</p>
+  </div>
+
+  <!-- Toast de confirmation -->
+  <ion-toast
+    [isOpen]="isToastOpen"
+    [message]="toastMessage"
+    duration="2000"
+    position="bottom"
+    color="success"
+    (didDismiss)="setToastOpen(false)">
+  </ion-toast>
+</ion-content>
